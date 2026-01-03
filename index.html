@@ -1,0 +1,3250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Минибары</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --card: #fff;
+            --muted: #8b95a3;
+            --text: #0f1724;
+            --primary: #276749;
+            --primary-light: rgba(39,103,73,0.14);
+            --primary-strong: #1b5e20;
+            --accent: #ff8a00;
+            --danger: #dc3545;
+            --danger-light: rgba(220,53,69,0.1);
+            --radius: 14px;
+            --shadow-sm: 0 6px 18px rgba(12,18,24,0.06);
+            --shadow-md: 0 10px 40px rgba(12,18,24,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            min-height: 100vh;
+        }
+
+        /* Боковое меню */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            height: 97.5vh;
+            width: 60px;
+            background: white;
+            transition: width 0.3s ease;
+            z-index: 1000;
+            overflow: hidden;
+            border-top-right-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar:hover {
+            width: 220px;
+        }
+
+        .sidebar-header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 1px;
+        }
+
+        .sidebar-header i {
+            font-size: 24px;
+            color: var(--primary);
+            min-width: 30px;
+        }
+        
+        .sidebar-logo {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .sidebar-header span {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 700;
+            margin-left: 15px;
+            white-space: nowrap;
+            opacity: 0;
+            font-weight: 7  00;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .sidebar-header span {
+            opacity: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: var(--primary-light);
+        }
+
+        .menu-item.active {
+            background: var(--primary-light);
+            border-left-color: var(--primary);
+        }
+
+        .menu-item i {
+            font-size: 20px;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+            margin-left: -2px;
+        }
+
+        .menu-item span {
+            color: var(--primary-strong);
+            margin-left: 15px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar:hover .menu-item span {
+            opacity: 1;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: var(--primary);
+            margin: 10px 15px;
+        }
+        
+        .menu-item[data-tab="settings"] {
+            margin-top: auto;
+        }
+
+        /* Основной контент */
+        .main-content {
+            margin-left: 60px;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar:hover ~ .main-content {
+            margin-left: 220px;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            min-height: calc(100vh - 40px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-content h1 {
+            color: var(--text);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* Вкладки внутри настроек */
+        .settings-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .settings-tab {
+            padding: 10px 20px;
+            background: var(--bg);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-tab:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .settings-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .settings-panel {
+            display: none;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        /* Карточки */
+        .card {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-strong);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ff8a00;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e00;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            justify-content: center;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Таблицы */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: var(--primary-light);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-standard {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-lux {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+        }
+
+        .modal.modal-lg {
+            max-width: 700px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--muted);
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* Шаблоны продуктов */
+        .template-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .template-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .template-products {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .template-product {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .template-product .qty {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Статус подключения */
+        .firebase-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            box-shadow: var(--shadow-sm);
+            transition: opacity 0.3s ease;
+        }
+
+        .firebase-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .firebase-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .firebase-status.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .connected .status-dot { background: #28a745; }
+        .disconnected .status-dot { background: #dc3545; }
+        .connecting .status-dot { background: #ffc107; animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Уведомления */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.info { background: #17a2b8; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Счётчик в шаблонах */
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn.minus {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .qty-btn.plus {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .qty-value {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Поиск */
+        .toolbar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Статистика */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Превью импорта */
+        .import-preview {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--bg);
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .import-preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .import-preview-item.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .import-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .import-stat {
+            font-size: 14px;
+        }
+
+        .import-stat strong {
+            color: var(--primary);
+        }
+
+        .import-stat.errors strong {
+            color: var(--danger);
+        }
+
+        /* Секции в БД */
+        .db-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .db-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .db-section-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Скрытый input для файла */
+        .hidden-input {
+            display: none;
+        }
+
+        /* Стили для печати */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printContent, #printContent * {
+                visibility: visible;
+            }
+            #printContent {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            #printContent > div {
+                display: flex;
+                gap: 20px;
+                width: 100%;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 10pt;
+            }
+            .print-table th,
+            .print-table td {
+                border: 1px solid #000;
+                padding: 2px 4px;
+                text-align: left;
+                height: auto;
+                line-height: 1.2;
+            }
+            .print-table th.col-number,
+            .print-table td.col-number {
+                width: 60px;
+                text-align: center;
+            }
+            .print-table th.col-content {
+                text-align: center;
+            }
+            .print-table td.col-content {
+                width: auto;
+                text-align: left;
+            }
+            .print-table .room-products {
+                font-size: 9pt;
+                margin: 0;
+                padding: 0;
+            }
+            .print-table .room-products li {
+                margin: 0;
+                padding: 0;
+            }
+        }
+
+        .print-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+            margin-bottom: 20px;
+        }
+        .print-preview-table th,
+        .print-preview-table td {
+            border: 1px solid #ddd;
+            padding: 4px 6px;
+            text-align: left;
+            height: auto;
+            line-height: 1.3;
+        }
+        .print-preview-table th.col-number,
+        .print-preview-table td.col-number {
+            width: 60px;
+            text-align: center;
+            background: var(--bg);
+        }
+        .print-preview-table th.col-content {
+            text-align: center;
+        }
+        .print-preview-table td.col-content {
+            width: auto;
+            text-align: left;
+        }
+        .print-preview-table .room-products {
+            font-size: 9pt;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .print-preview-table .room-products li {
+            margin: 2px 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Боковое меню -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo.png" alt="Минибары" class="sidebar-logo">
+            <span>Минибары</span>
+        </div>
+        
+        <div class="menu-item active" data-tab="accises">
+            <i class="fas fa-file-invoice"></i>
+            <span>Акцизы</span>
+        </div>
+        
+        <div class="menu-item" data-tab="lists">
+            <i class="fas fa-list-ul"></i>
+            <span>Списки</span>
+        </div>
+
+        <div class="menu-item" data-tab="history">
+            <i class="fas fa-history"></i>
+            <span>История</span>
+        </div>
+        
+        <div class="menu-divider"></div>
+        
+        <div class="menu-item" data-tab="empty">
+            <i class="fas fa-box-open"></i>
+            <span>Пустые</span>
+        </div>    
+        
+        <div class="menu-item" data-tab="calculator">
+            <i class="fas fa-calculator"></i>
+            <span>Калькулятор</span>
+        </div>
+        
+        <div class="menu-item" data-tab="education">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Обучение</span>
+        </div>
+    
+        
+        <div class="menu-item" data-tab="settings">
+            <i class="fas fa-cog"></i>
+            <span>Настройки</span>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <!-- Другие вкладки -->
+        <div id="accises" class="tab-content active">
+            <h1>Акцизы</h1>
+            <p>Содержимое раздела "Акцизы"</p>
+        </div>
+        
+        <div id="history" class="tab-content">
+            <h1>История</h1>
+            <p>Содержимое раздела "История"</p>
+        </div>
+        
+        <div id="empty" class="tab-content">
+            <h1>Пустые</h1>
+            <p>Содержимое раздела "Пустые"</p>
+        </div>
+        
+        <div id="calculator" class="tab-content">
+            <h1>Калькулятор</h1>
+            <p>Содержимое раздела "Калькулятор"</p>
+        </div>
+        
+        <div id="education" class="tab-content">
+            <h1>Обучение</h1>
+            <p>Содержимое раздела "Обучение"</p>
+        </div>
+        
+        <!-- СПИСКИ -->
+        <div id="lists" class="tab-content">
+            <h1>Списки</h1>
+            
+            <!-- Вкладки списков -->
+            <div class="settings-tabs">
+                <button class="settings-tab active" data-panel="deadlines-list">
+                    <i class="fas fa-calendar-alt"></i> Сроки
+                </button>
+                <button class="settings-tab" data-panel="dispatchers-list">
+                    <i class="fas fa-user-tie"></i> Депатчеры
+                </button>
+                <button class="settings-tab" data-panel="gih-list">
+                    <i class="fas fa-users"></i> GIH
+                </button>
+            </div>
+
+            <!-- Панель: Сроки -->
+            <div id="panel-deadlines-list" class="settings-panel active">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-calendar-alt"></i>
+                            Список номеров
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary" id="selectRoomsModeBtn" onclick="toggleSelectRoomsMode()">
+                                <i class="fas fa-check-square"></i> Выбрать номера
+                            </button>
+                            <button class="btn btn-primary" id="printSelectedBtn" onclick="openPrintModal()" style="display: none;">
+                                <i class="fas fa-print"></i> Печать
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats" id="deadlinesRoomStats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="deadlinesOkRooms">0</div>
+                            <div class="stat-label">В порядке (ОК)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="deadlinesReplaceRooms">0</div>
+                            <div class="stat-label">Заменить (есть продукты)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="deadlinesEmptyRooms">0</div>
+                            <div class="stat-label">Пустых</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="deadlinesNeutralRooms">0</div>
+                            <div class="stat-label">Не проверено</div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="deadlinesRoomSearch" placeholder="Поиск номера..." onkeyup="filterDeadlinesRooms()">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="deadlinesRoomsTable">
+                            <thead>
+                                <tr>
+                                    <th id="selectColumnHeader" style="width: 50px; display: none;">
+                                        <input type="checkbox" id="selectAllRooms" onchange="toggleAllRooms(this.checked)">
+                                    </th>
+                                    <th>Этаж</th>
+                                    <th>Номер</th>
+                                    <th>Тип</th>
+                                    <th>Статус</th>
+                                    <th>Последняя проверка</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deadlinesRoomsTableBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">
+                                        <i class="fas fa-door-open"></i>
+                                        <p>Номера не добавлены</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель: Депатчеры -->
+            <div id="panel-dispatchers-list" class="settings-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-user-tie"></i>
+                            Депатчеры
+                        </div>
+                    </div>
+                    <p style="color: var(--muted); padding: 20px;">Функционал будет реализован позже</p>
+                </div>
+            </div>
+
+            <!-- Панель: GIH -->
+            <div id="panel-gih-list" class="settings-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-users"></i>
+                            GIH
+                        </div>
+                    </div>
+                    <p style="color: var(--muted); padding: 20px;">Функционал будет реализован позже</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- НАСТРОЙКИ -->
+        <div id="settings" class="tab-content">
+            <h1>Настройки</h1>
+            
+            <!-- Вкладки настроек -->
+            <div class="settings-tabs">
+                <button class="settings-tab active" data-panel="rooms">
+                    <i class="fas fa-door-open"></i> Номера
+                </button>
+                <button class="settings-tab" data-panel="products">
+                    <i class="fas fa-box"></i> Продукты
+                </button>
+                <button class="settings-tab" data-panel="templates">
+                    <i class="fas fa-clipboard-list"></i> Шаблоны
+                </button>
+                <button class="settings-tab" data-panel="database">
+                    <i class="fas fa-database"></i> База данных
+                </button>
+            </div>
+
+            <!-- Панель: Номера -->
+            <div id="panel-rooms" class="settings-panel active">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-door-open"></i>
+                            Список номеров
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary" onclick="openImportRoomsModal()">
+                                <i class="fas fa-file-import"></i> Импорт списком
+                            </button>
+                            <button class="btn btn-primary" onclick="openRoomModal()">
+                                <i class="fas fa-plus"></i> Добавить номер
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats" id="roomStats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalRooms">0</div>
+                            <div class="stat-label">Всего номеров</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="standardRooms">0</div>
+                            <div class="stat-label">Стандарт</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="luxRooms">0</div>
+                            <div class="stat-label">Люкс</div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="roomSearch" placeholder="Поиск номера..." onkeyup="filterRooms()">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="roomsTable">
+                            <thead>
+                                <tr>
+                                    <th>Номер</th>
+                                    <th>Тип</th>
+                                    <th>Статус</th>
+                                    <th>Последняя проверка</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomsTableBody">
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        <i class="fas fa-door-open"></i>
+                                        <p>Номера не добавлены</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель: Продукты -->
+            <div id="panel-products" class="settings-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-box"></i>
+                            Каталог продуктов
+                        </div>
+                        <button class="btn btn-primary" onclick="openProductModal()">
+                            <i class="fas fa-plus"></i> Добавить продукт
+                        </button>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="productSearch" placeholder="Поиск продукта..." onkeyup="filterProducts()">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Название</th>
+                                    <th>Цена</th>
+                                    <th>Макс. кол-во</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        <i class="fas fa-box"></i>
+                                        <p>Продукты не добавлены</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель: Шаблоны -->
+            <div id="panel-templates" class="settings-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-clipboard-list"></i>
+                            Шаблоны наполнения минибара
+                        </div>
+                    </div>
+
+                    <!-- Стандарт -->
+                    <div class="template-section">
+                        <div class="template-header">
+                            <div class="template-title">
+                                <span class="badge badge-standard">Стандарт</span>
+                                Стандартный номер
+                            </div>
+                            <button class="btn btn-sm btn-secondary" onclick="openTemplateModal('standard')">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                        </div>
+                        <div class="template-products" id="standardProducts">
+                            <p style="color: var(--muted); padding: 10px;">Загрузка...</p>
+                        </div>
+                    </div>
+
+                    <!-- Люкс -->
+                    <div class="template-section">
+                        <div class="template-header">
+                            <div class="template-title">
+                                <span class="badge badge-lux">Люкс</span>
+                                Люкс номер
+                            </div>
+                            <button class="btn btn-sm btn-secondary" onclick="openTemplateModal('lux')">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                        </div>
+                        <div class="template-products" id="luxProducts">
+                            <p style="color: var(--muted); padding: 10px;">Загрузка...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель: База данных -->
+            <div id="panel-database" class="settings-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-database"></i>
+                            Управление базой данных
+                        </div>
+                    </div>
+
+                    <!-- Экспорт/Импорт -->
+                    <div class="db-section">
+                        <div class="db-section-title">
+                            <i class="fas fa-exchange-alt"></i>
+                            Экспорт и импорт данных
+                        </div>
+                        <div class="db-section-buttons">
+                            <button class="btn btn-primary" onclick="exportDatabase()">
+                                <i class="fas fa-download"></i> Экспорт БД
+                            </button>
+                            <button class="btn btn-warning" onclick="document.getElementById('importFileInput').click()">
+                                <i class="fas fa-upload"></i> Импорт БД
+                            </button>
+                            <input type="file" id="importFileInput" class="hidden-input" accept=".json" onchange="importDatabase(event)">
+                        </div>
+                        <p class="form-hint" style="margin-top: 15px;">
+                            Экспорт скачает JSON-файл со всеми данными. Импорт заменит все текущие данные на данные из файла.
+                        </p>
+                    </div>
+
+                    <!-- Инициализация -->
+                    <div class="db-section">
+                        <div class="db-section-title">
+                            <i class="fas fa-magic"></i>
+                            Инициализация
+                        </div>
+                        <div class="db-section-buttons">
+                            <button class="btn btn-secondary" onclick="initializeDatabase()">
+                                <i class="fas fa-plus-circle"></i> Инициализировать БД
+                            </button>
+                            <button class="btn btn-secondary" onclick="loadAllData()">
+                                <i class="fas fa-sync"></i> Обновить данные
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Опасная зона -->
+                    <div class="db-section" style="border: 2px solid var(--danger); background: var(--danger-light);">
+                        <div class="db-section-title" style="color: var(--danger);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Опасная зона
+                        </div>
+                        <div class="db-section-buttons">
+                            <button class="btn btn-danger" onclick="confirmClearDatabase()">
+                                <i class="fas fa-trash"></i> Очистить всю БД
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="dbStatus" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно: Номер -->
+    <div class="modal-overlay" id="roomModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="roomModalTitle">Добавить номер</div>
+                <button class="modal-close" onclick="closeModal('roomModal')">&times;</button>
+            </div>
+            <form id="roomForm" onsubmit="saveRoom(event)">
+                <input type="hidden" id="roomEditMode" value="add">
+                <input type="hidden" id="roomOldNumber" value="">
+                
+                <div class="form-group">
+                    <label class="form-label">Номер комнаты *</label>
+                    <input type="text" class="form-input" id="roomNumber" required placeholder="Например: 101">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Тип номера *</label>
+                    <select class="form-select" id="roomType" required>
+                        <option value="standard">Стандарт</option>
+                        <option value="lux">Люкс</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('roomModal')">Отмена</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Импорт номеров -->
+    <div class="modal-overlay" id="importRoomsModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <div class="modal-title">Импорт номеров списком</div>
+                <button class="modal-close" onclick="closeModal('importRoomsModal')">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Введите список номеров</label>
+                <textarea class="form-textarea" id="importRoomsText" 
+                    placeholder="Формат: номер:тип;&#10;&#10;Пример:&#10;101:standard;&#10;102:standard;&#10;201:lux;&#10;202:lux;&#10;&#10;Или в одну строку:&#10;101:standard;102:standard;201:lux;"
+                    oninput="parseImportRooms()"></textarea>
+                <div class="form-hint">
+                    Тип: <code>standard</code> или <code>lux</code>. Разделитель — точка с запятой (;)
+                </div>
+            </div>
+
+            <div id="importPreview"></div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('importRoomsModal')">Отмена</button>
+                <button type="button" class="btn btn-primary" id="importRoomsBtn" onclick="importRooms()" disabled>
+                    <i class="fas fa-file-import"></i> Импортировать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Продукт -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="productModalTitle">Добавить продукт</div>
+                <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <input type="hidden" id="productEditMode" value="add">
+                <input type="hidden" id="productOldId" value="">
+                
+                <div class="form-group">
+                    <label class="form-label">ID продукта *</label>
+                    <input type="text" class="form-input" id="productId" required placeholder="Например: vodka_50">
+                    <div class="form-hint">Латиница, цифры, подчёркивание. Используется как ключ в БД.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Название *</label>
+                    <input type="text" class="form-input" id="productName" required placeholder="Например: Водка 50мл">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Цена (₽) *</label>
+                        <input type="number" class="form-input" id="productPrice" required min="0" placeholder="500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Макс. количество *</label>
+                        <input type="number" class="form-input" id="productMaxQty" required min="1" placeholder="2">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="productHasDeadlines" style="width: 20px; height: 20px; cursor: pointer;">
+                        <span>Имеет сроки</span>
+                    </label>
+                    <div class="form-hint">Если включено, продукт будет отображаться при выборе продуктов в разделе "Сроки"</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('productModal')">Отмена</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Модальное окно: Выбор продуктов -->
+    <div class="modal-overlay" id="selectProductsModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <div class="modal-title" id="selectProductsModalTitle">Выбор продуктов для номера</div>
+                <button class="modal-close" onclick="closeModal('selectProductsModal')">&times;</button>
+            </div>
+            <input type="hidden" id="selectProductsRoomNumber" value="">
+            
+            <div class="form-group">
+                <label class="form-label">Выберите продукты и укажите количество:</label>
+                <div id="selectProductsList" style="max-height: 400px; overflow-y: auto; margin-top: 15px;">
+                    <p style="color: var(--muted);">Загрузка...</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('selectProductsModal')">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveRoomProducts()">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Шаблон -->
+    <div class="modal-overlay" id="templateModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <div class="modal-title" id="templateModalTitle">Редактировать шаблон</div>
+                <button class="modal-close" onclick="closeModal('templateModal')">&times;</button>
+            </div>
+            <input type="hidden" id="templateType" value="">
+            
+            <p style="margin-bottom: 20px; color: var(--muted);">
+                Выберите продукты и укажите количество для шаблона:
+            </p>
+
+            <div id="templateProductsList" style="max-height: 400px; overflow-y: auto;">
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('templateModal')">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveTemplate()">
+                    <i class="fas fa-save"></i> Сохранить шаблон
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статус подключения Firebase -->
+    <div id="firebaseStatus" class="firebase-status connecting">
+        <div class="status-dot"></div>
+        <span>Подключение...</span>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script>
+        // ============================================
+        // КОНФИГУРАЦИЯ FIREBASE
+        // ============================================
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSta7ZX1DbvVkN8ho0UkRUep-_wvmwFeU",
+            authDomain: "minibars-1.firebaseapp.com",
+            databaseURL: "https://minibars-1-default-rtdb.firebaseio.com",
+            projectId: "minibars-1",
+            storageBucket: "minibars-1.firebasestorage.app",
+            messagingSenderId: "974942625214",
+            appId: "1:974942625214:web:f8393f4ce10b823582adef",
+            measurementId: "G-31X6DYMG0Q"
+        };
+
+        let database;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            console.log("✅ Firebase инициализирован");
+        } catch (error) {
+            console.error("❌ Ошибка инициализации Firebase:", error);
+        }
+
+        // ============================================
+        // ЛОКАЛЬНЫЙ КЭШ ДАННЫХ
+        // ============================================
+        
+        let cachedProducts = {};
+        let cachedRooms = {};
+        let cachedTemplates = {};
+        let parsedRoomsForImport = [];
+
+        // ============================================
+        // БАЗОВЫЕ ФУНКЦИИ БД
+        // ============================================
+
+        const db = {
+            async set(path, data) {
+                try {
+                    await database.ref(path).set(data);
+                    return true;
+                } catch (error) {
+                    console.error(`Ошибка записи ${path}:`, error);
+                    showToast('Ошибка сохранения', 'error');
+                    return false;
+                }
+            },
+
+            async get(path) {
+                try {
+                    const snapshot = await database.ref(path).get();
+                    return snapshot.exists() ? snapshot.val() : null;
+                } catch (error) {
+                    console.error(`Ошибка чтения ${path}:`, error);
+                    return null;
+                }
+            },
+
+            async update(path, data) {
+                try {
+                    await database.ref(path).update(data);
+                    return true;
+                } catch (error) {
+                    console.error(`Ошибка обновления ${path}:`, error);
+                    return false;
+                }
+            },
+
+            async remove(path) {
+                try {
+                    await database.ref(path).remove();
+                    return true;
+                } catch (error) {
+                    console.error(`Ошибка удаления ${path}:`, error);
+                    return false;
+                }
+            }
+        };
+
+        // ============================================
+        // УВЕДОМЛЕНИЯ
+        // ============================================
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
+            toast.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ============================================
+        // МОДАЛЬНЫЕ ОКНА
+        // ============================================
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ============================================
+        // НОМЕРА
+        // ============================================
+
+        function openRoomModal(roomNumber = null) {
+            const isEdit = roomNumber !== null;
+            document.getElementById('roomModalTitle').textContent = isEdit ? 'Редактировать номер' : 'Добавить номер';
+            document.getElementById('roomEditMode').value = isEdit ? 'edit' : 'add';
+            document.getElementById('roomOldNumber').value = roomNumber || '';
+            
+            if (isEdit && cachedRooms[roomNumber]) {
+                document.getElementById('roomNumber').value = roomNumber;
+                document.getElementById('roomType').value = cachedRooms[roomNumber].type;
+            } else {
+                document.getElementById('roomForm').reset();
+            }
+            
+            openModal('roomModal');
+        }
+
+        async function saveRoom(event) {
+            event.preventDefault();
+            
+            const mode = document.getElementById('roomEditMode').value;
+            const oldNumber = document.getElementById('roomOldNumber').value;
+            const number = document.getElementById('roomNumber').value.trim();
+            const type = document.getElementById('roomType').value;
+
+            if (!number) {
+                showToast('Введите номер комнаты', 'error');
+                return;
+            }
+
+            const template = cachedTemplates[type] || {};
+            const products = template.products || {};
+
+            const roomData = {
+                type: type,
+                status: 'neutral',
+                products: products,
+                lastChecked: null
+            };
+
+            if (mode === 'edit' && oldNumber !== number) {
+                await db.remove(`rooms/${oldNumber}`);
+            }
+
+            const success = await db.set(`rooms/${number}`, roomData);
+            
+            if (success) {
+                showToast(mode === 'edit' ? 'Номер обновлён' : 'Номер добавлен', 'success');
+                closeModal('roomModal');
+                loadRooms();
+            }
+        }
+
+        async function deleteRoom(roomNumber) {
+            if (!confirm(`Удалить номер ${roomNumber}?`)) return;
+            
+            const success = await db.remove(`rooms/${roomNumber}`);
+            if (success) {
+                showToast('Номер удалён', 'success');
+                loadRooms();
+            }
+        }
+
+        async function loadRooms() {
+            cachedRooms = await db.get('rooms') || {};
+            renderRoomsTable();
+            updateRoomStats();
+        }
+
+        function renderRoomsTable() {
+            const tbody = document.getElementById('roomsTableBody');
+            const rooms = Object.entries(cachedRooms);
+            
+            if (rooms.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-door-open"></i>
+                            <p>Номера не добавлены</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            rooms.sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true}));
+
+            tbody.innerHTML = rooms.map(([number, data]) => {
+                const typeClass = data.type === 'lux' ? 'badge-lux' : 'badge-standard';
+                const typeName = data.type === 'lux' ? 'Люкс' : 'Стандарт';
+                const lastChecked = data.lastChecked 
+                    ? new Date(data.lastChecked).toLocaleString('ru')
+                    : '—';
+                
+                return `
+                    <tr data-room="${number}">
+                        <td><strong>${number}</strong></td>
+                        <td><span class="badge ${typeClass}">${typeName}</span></td>
+                        <td>${getStatusBadge(data.status)}</td>
+                        <td>${lastChecked}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-secondary btn-icon" onclick="openRoomModal('${number}')" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger btn-icon" onclick="deleteRoom('${number}')" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getStatusBadge(status) {
+            const statuses = {
+                'neutral': { label: 'Требует проверки', color: '#6c757d' },
+                'ok': { label: 'В порядке', color: '#28a745' },
+                'empty': { label: 'Пустой', color: '#fd7e14' },
+                'has_products': { label: 'Требует замены', color: '#dc3545' }
+            };
+            const s = statuses[status] || statuses['neutral'];
+            return `<span style="color: ${s.color}; font-weight: 500;">${s.label}</span>`;
+        }
+
+        function updateRoomStats() {
+            const rooms = Object.values(cachedRooms);
+            document.getElementById('totalRooms').textContent = rooms.length;
+            document.getElementById('standardRooms').textContent = rooms.filter(r => r.type === 'standard').length;
+            document.getElementById('luxRooms').textContent = rooms.filter(r => r.type === 'lux').length;
+        }
+
+        function filterRooms() {
+            const search = document.getElementById('roomSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#roomsTableBody tr[data-room]');
+            
+            rows.forEach(row => {
+                const room = row.dataset.room.toLowerCase();
+                row.style.display = room.includes(search) ? '' : 'none';
+            });
+        }
+
+        // ============================================
+        // ИМПОРТ НОМЕРОВ СПИСКОМ
+        // ============================================
+
+        function openImportRoomsModal() {
+            document.getElementById('importRoomsText').value = '';
+            document.getElementById('importPreview').innerHTML = '';
+            document.getElementById('importRoomsBtn').disabled = true;
+            parsedRoomsForImport = [];
+            openModal('importRoomsModal');
+        }
+
+        function parseImportRooms() {
+            const text = document.getElementById('importRoomsText').value;
+            const previewEl = document.getElementById('importPreview');
+            const importBtn = document.getElementById('importRoomsBtn');
+            
+            parsedRoomsForImport = [];
+            let errors = [];
+
+            if (!text.trim()) {
+                previewEl.innerHTML = '';
+                importBtn.disabled = true;
+                return;
+            }
+
+            const entries = text.split(';').map(e => e.trim()).filter(e => e);
+
+            entries.forEach((entry) => {
+                const parts = entry.split(':').map(p => p.trim());
+                
+                if (parts.length !== 2) {
+                    errors.push({ entry, error: 'Неверный формат' });
+                    return;
+                }
+
+                const [roomNumber, roomType] = parts;
+                const normalizedType = roomType.toLowerCase();
+
+                if (!roomNumber) {
+                    errors.push({ entry, error: 'Пустой номер' });
+                    return;
+                }
+
+                if (normalizedType !== 'standard' && normalizedType !== 'lux') {
+                    errors.push({ entry, error: `Неизвестный тип "${roomType}"` });
+                    return;
+                }
+
+                if (parsedRoomsForImport.find(r => r.number === roomNumber)) {
+                    errors.push({ entry, error: 'Дубликат в списке' });
+                    return;
+                }
+
+                parsedRoomsForImport.push({
+                    number: roomNumber,
+                    type: normalizedType
+                });
+            });
+
+            let html = '<div class="import-preview">';
+            
+            parsedRoomsForImport.forEach(room => {
+                const typeLabel = room.type === 'lux' ? 'Люкс' : 'Стандарт';
+                const badgeClass = room.type === 'lux' ? 'badge-lux' : 'badge-standard';
+                const exists = cachedRooms[room.number] ? ' (перезапись)' : '';
+                html += `
+                    <div class="import-preview-item">
+                        <span><strong>${room.number}</strong>${exists}</span>
+                        <span class="badge ${badgeClass}">${typeLabel}</span>
+                    </div>
+                `;
+            });
+
+            errors.forEach(err => {
+                html += `
+                    <div class="import-preview-item error">
+                        <span>${err.entry}</span>
+                        <span>${err.error}</span>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            html += `
+                <div class="import-stats">
+                    <div class="import-stat">
+                        <strong>${parsedRoomsForImport.length}</strong> номеров к импорту
+                    </div>
+                    <div class="import-stat errors">
+                        <strong>${errors.length}</strong> ошибок
+                    </div>
+                </div>
+            `;
+
+            previewEl.innerHTML = html;
+            importBtn.disabled = parsedRoomsForImport.length === 0;
+        }
+
+        async function importRooms() {
+            if (parsedRoomsForImport.length === 0) return;
+
+            const importBtn = document.getElementById('importRoomsBtn');
+            importBtn.disabled = true;
+            importBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Импорт...';
+
+            let successCount = 0;
+
+            for (const room of parsedRoomsForImport) {
+                const template = cachedTemplates[room.type] || {};
+                const products = template.products || {};
+
+                const roomData = {
+                    type: room.type,
+                    status: 'neutral',
+                    products: products,
+                    lastChecked: null
+                };
+
+                const success = await db.set(`rooms/${room.number}`, roomData);
+                if (success) successCount++;
+            }
+
+            showToast(`Импортировано ${successCount} из ${parsedRoomsForImport.length} номеров`, 'success');
+            closeModal('importRoomsModal');
+            loadRooms();
+        }
+
+        // ============================================
+        // ПРОДУКТЫ
+        // ============================================
+
+        function openProductModal(productId = null) {
+            const isEdit = productId !== null;
+            document.getElementById('productModalTitle').textContent = isEdit ? 'Редактировать продукт' : 'Добавить продукт';
+            document.getElementById('productEditMode').value = isEdit ? 'edit' : 'add';
+            document.getElementById('productOldId').value = productId || '';
+            
+            if (isEdit && cachedProducts[productId]) {
+                const p = cachedProducts[productId];
+                document.getElementById('productId').value = productId;
+                document.getElementById('productName').value = p.name;
+                document.getElementById('productPrice').value = p.price;
+                document.getElementById('productMaxQty').value = p.maxQuantity;
+                document.getElementById('productHasDeadlines').checked = p.hasDeadlines || false;
+                document.getElementById('productId').disabled = true;
+            } else {
+                document.getElementById('productForm').reset();
+                document.getElementById('productHasDeadlines').checked = false;
+                document.getElementById('productId').disabled = false;
+            }
+            
+            openModal('productModal');
+        }
+
+        async function saveProduct(event) {
+            event.preventDefault();
+            
+            const mode = document.getElementById('productEditMode').value;
+            const oldId = document.getElementById('productOldId').value;
+            const id = document.getElementById('productId').value.trim();
+            const name = document.getElementById('productName').value.trim();
+            const price = parseInt(document.getElementById('productPrice').value);
+            const maxQuantity = parseInt(document.getElementById('productMaxQty').value);
+            const hasDeadlines = document.getElementById('productHasDeadlines').checked;
+
+            if (!id || !name) {
+                showToast('Заполните все поля', 'error');
+                return;
+            }
+
+            if (!/^[a-z0-9_]+$/i.test(id)) {
+                showToast('ID: только латиница, цифры и _', 'error');
+                return;
+            }
+
+            const productData = {
+                name: name,
+                price: price,
+                maxQuantity: maxQuantity,
+                hasDeadlines: hasDeadlines
+            };
+
+            if (mode === 'edit' && oldId !== id) {
+                await db.remove(`products/${oldId}`);
+            }
+
+            const success = await db.set(`products/${id}`, productData);
+            
+            if (success) {
+                showToast(mode === 'edit' ? 'Продукт обновлён' : 'Продукт добавлен', 'success');
+                closeModal('productModal');
+                loadProducts();
+            }
+        }
+
+        async function deleteProduct(productId) {
+            if (!confirm(`Удалить продукт "${cachedProducts[productId]?.name}"?`)) return;
+            
+            // Удаляем продукт
+            const success = await db.remove(`products/${productId}`);
+            
+            if (success) {
+                // Удаляем из шаблонов
+                await removeProductFromTemplates(productId);
+                
+                showToast('Продукт удалён', 'success');
+                loadProducts();
+                loadTemplates();
+            }
+        }
+
+        // Удаление продукта из всех шаблонов
+        async function removeProductFromTemplates(productId) {
+            const templates = await db.get('templates') || {};
+            
+            for (const [type, template] of Object.entries(templates)) {
+                if (template.products && template.products[productId]) {
+                    await db.remove(`templates/${type}/products/${productId}`);
+                    console.log(`✅ Продукт ${productId} удалён из шаблона ${type}`);
+                }
+            }
+        }
+
+        async function loadProducts() {
+            cachedProducts = await db.get('products') || {};
+            renderProductsTable();
+        }
+
+        function renderProductsTable() {
+            const tbody = document.getElementById('productsTableBody');
+            const products = Object.entries(cachedProducts);
+            
+            if (products.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-box"></i>
+                            <p>Продукты не добавлены</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            products.sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
+
+            tbody.innerHTML = products.map(([id, data]) => `
+                <tr data-product="${id}">
+                    <td><code>${id}</code></td>
+                    <td><strong>${data.name}</strong></td>
+                    <td>${data.price} ₽</td>
+                    <td>${data.maxQuantity}</td>
+                    <td class="actions">
+                        <button class="btn btn-sm btn-secondary btn-icon" onclick="openProductModal('${id}')" title="Редактировать">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-icon" onclick="deleteProduct('${id}')" title="Удалить">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterProducts() {
+            const search = document.getElementById('productSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#productsTableBody tr[data-product]');
+            
+            rows.forEach(row => {
+                const name = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                const id = row.dataset.product.toLowerCase();
+                row.style.display = (name.includes(search) || id.includes(search)) ? '' : 'none';
+            });
+        }
+
+        // ============================================
+        // ШАБЛОНЫ
+        // ============================================
+
+        async function loadTemplates() {
+            cachedTemplates = await db.get('templates') || {};
+            renderTemplates();
+        }
+
+        function renderTemplates() {
+            renderTemplateProducts('standard', 'standardProducts');
+            renderTemplateProducts('lux', 'luxProducts');
+        }
+
+        function renderTemplateProducts(type, containerId) {
+            const container = document.getElementById(containerId);
+            const template = cachedTemplates[type];
+            
+            if (!template || !template.products || Object.keys(template.products).length === 0) {
+                container.innerHTML = `<p style="color: var(--muted); padding: 10px;">Продукты не назначены</p>`;
+                return;
+            }
+
+            container.innerHTML = Object.entries(template.products).map(([productId, qty]) => {
+                const product = cachedProducts[productId];
+                const name = product ? product.name : `${productId} (удалён)`;
+                const style = product ? '' : 'opacity: 0.5; text-decoration: line-through;';
+                return `
+                    <div class="template-product" style="${style}">
+                        <span class="qty">${qty}x</span>
+                        <span>${name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openTemplateModal(type) {
+            document.getElementById('templateType').value = type;
+            document.getElementById('templateModalTitle').textContent = 
+                `Редактировать шаблон: ${type === 'lux' ? 'Люкс' : 'Стандарт'}`;
+            
+            const currentProducts = cachedTemplates[type]?.products || {};
+            const container = document.getElementById('templateProductsList');
+            const products = Object.entries(cachedProducts);
+            
+            if (products.length === 0) {
+                container.innerHTML = `<p style="color: var(--muted);">Сначала добавьте продукты в каталог</p>`;
+                openModal('templateModal');
+                return;
+            }
+
+            products.sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
+
+            container.innerHTML = products.map(([id, data]) => {
+                const qty = currentProducts[id] || 0;
+                return `
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--bg); border-radius: 8px; margin-bottom: 8px;">
+                        <div>
+                            <strong>${data.name}</strong>
+                            <span style="color: var(--muted); font-size: 12px; margin-left: 10px;">${data.price} ₽</span>
+                        </div>
+                        <div class="qty-control">
+                            <button type="button" class="qty-btn minus" onclick="changeTemplateQty('${id}', -1)">−</button>
+                            <span class="qty-value" id="tpl-qty-${id}">${qty}</span>
+                            <button type="button" class="qty-btn plus" onclick="changeTemplateQty('${id}', 1, ${data.maxQuantity})">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            openModal('templateModal');
+        }
+
+        function changeTemplateQty(productId, delta, max = 99) {
+            const el = document.getElementById(`tpl-qty-${productId}`);
+            let qty = parseInt(el.textContent) + delta;
+            qty = Math.max(0, Math.min(qty, max));
+            el.textContent = qty;
+        }
+
+        async function saveTemplate() {
+            const type = document.getElementById('templateType').value;
+            const products = {};
+            
+            Object.keys(cachedProducts).forEach(id => {
+                const el = document.getElementById(`tpl-qty-${id}`);
+                if (el) {
+                    const qty = parseInt(el.textContent);
+                    if (qty > 0) {
+                        products[id] = qty;
+                    }
+                }
+            });
+
+            const success = await db.set(`templates/${type}/products`, products);
+            
+            if (success) {
+                showToast('Шаблон сохранён', 'success');
+                closeModal('templateModal');
+                loadTemplates();
+            }
+        }
+
+        // ============================================
+        // ЭКСПОРТ / ИМПОРТ БД
+        // ============================================
+
+        async function exportDatabase() {
+            const statusEl = document.getElementById('dbStatus');
+            statusEl.innerHTML = '<p style="color: var(--muted);">⏳ Экспорт данных...</p>';
+
+            try {
+                const data = await db.get('/');
+                
+                if (!data) {
+                    showToast('База данных пуста', 'info');
+                    statusEl.innerHTML = '';
+                    return;
+                }
+
+                const json = JSON.stringify(data, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const date = new Date().toISOString().split('T')[0];
+                const time = new Date().toTimeString().split(' ')[0].replace(/:/g, '-');
+                const filename = `minibars_backup_${date}_${time}.json`;
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                statusEl.innerHTML = '<p style="color: #155724; background: #d4edda; padding: 15px; border-radius: 8px;">✅ Экспорт завершён!</p>';
+                showToast('База данных экспортирована', 'success');
+
+            } catch (error) {
+                console.error('Ошибка экспорта:', error);
+                statusEl.innerHTML = `<p style="color: #721c24; background: #f8d7da; padding: 15px; border-radius: 8px;">❌ Ошибка: ${error.message}</p>`;
+                showToast('Ошибка экспорта', 'error');
+            }
+        }
+
+        async function importDatabase(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Сбрасываем input для повторного выбора того же файла
+            event.target.value = '';
+
+            if (!confirm('⚠️ Все текущие данные будут заменены данными из файла. Продолжить?')) {
+                return;
+            }
+
+            const statusEl = document.getElementById('dbStatus');
+            statusEl.innerHTML = '<p style="color: var(--muted);">⏳ Импорт данных...</p>';
+
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+
+                // Проверяем структуру
+                if (typeof data !== 'object') {
+                    throw new Error('Неверный формат файла');
+                }
+
+                // Записываем данные
+                await db.set('/', data);
+
+                statusEl.innerHTML = '<p style="color: #155724; background: #d4edda; padding: 15px; border-radius: 8px;">✅ Импорт завершён!</p>';
+                showToast('База данных импортирована', 'success');
+                
+                // Перезагружаем данные
+                await loadAllData();
+
+            } catch (error) {
+                console.error('Ошибка импорта:', error);
+                statusEl.innerHTML = `<p style="color: #721c24; background: #f8d7da; padding: 15px; border-radius: 8px;">❌ Ошибка: ${error.message}</p>`;
+                showToast('Ошибка импорта', 'error');
+            }
+        }
+
+        // ============================================
+        // ИНИЦИАЛИЗАЦИЯ БД
+        // ============================================
+
+        async function initializeDatabase() {
+            if (!confirm('Создать начальную структуру базы данных?')) return;
+            
+            const statusEl = document.getElementById('dbStatus');
+            statusEl.innerHTML = '<p style="color: var(--muted);">⏳ Инициализация...</p>';
+
+            try {
+                const meta = await db.get('meta');
+                if (meta?.initialized) {
+                    statusEl.innerHTML = '<p style="color: #856404; background: #fff3cd; padding: 15px; border-radius: 8px;">⚠️ База данных уже инициализирована</p>';
+                    return;
+                }
+
+                await db.set('products', {});
+                await db.set('templates', {
+                    standard: { name: 'Стандарт', products: {} },
+                    lux: { name: 'Люкс', products: {} }
+                });
+                await db.set('rooms', {});
+                await db.set('accises', {});
+                await db.set('checkedRooms', {});
+                await db.set('emptyRooms', {});
+                await db.set('gihHistory', {});
+                await db.set('gihToday', {});
+                await db.set('meta', {
+                    initialized: true,
+                    version: '1.0',
+                    createdAt: Date.now()
+                });
+
+                statusEl.innerHTML = '<p style="color: #155724; background: #d4edda; padding: 15px; border-radius: 8px;">✅ База данных инициализирована!</p>';
+                showToast('БД инициализирована', 'success');
+                loadAllData();
+
+            } catch (error) {
+                statusEl.innerHTML = `<p style="color: #721c24; background: #f8d7da; padding: 15px; border-radius: 8px;">❌ Ошибка: ${error.message}</p>`;
+            }
+        }
+
+        async function confirmClearDatabase() {
+            if (!confirm('⚠️ Вы уверены? Все данные будут удалены!')) return;
+            if (!confirm('Это действие нельзя отменить. Продолжить?')) return;
+
+            const statusEl = document.getElementById('dbStatus');
+            statusEl.innerHTML = '<p style="color: var(--muted);">⏳ Очистка...</p>';
+
+            try {
+                await db.set('/', null);
+                statusEl.innerHTML = '<p style="color: #155724; background: #d4edda; padding: 15px; border-radius: 8px;">✅ База данных очищена</p>';
+                showToast('БД очищена', 'info');
+                loadAllData();
+            } catch (error) {
+                statusEl.innerHTML = `<p style="color: #721c24; background: #f8d7da; padding: 15px; border-radius: 8px;">❌ Ошибка: ${error.message}</p>`;
+            }
+        }
+
+        // ============================================
+        // ЗАГРУЗКА ВСЕХ ДАННЫХ
+        // ============================================
+
+        async function loadAllData() {
+            await Promise.all([
+                loadProducts(),
+                loadRooms(),
+                loadTemplates()
+            ]);
+            loadDeadlinesRooms(); // Загружаем синхронно, так как используем cachedRooms
+            console.log('✅ Все данные загружены');
+        }
+
+        // ============================================
+        // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+        // ============================================
+        
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+
+                // Сохраняем открытую вкладку в localStorage
+                localStorage.setItem('activeMainTab', tabId);
+
+                if (tabId === 'settings') {
+                    loadAllData();
+                }
+            });
+        });
+
+        document.querySelectorAll('.settings-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+                const panelId = `panel-${this.getAttribute('data-panel')}`;
+                document.getElementById(panelId).classList.add('active');
+                
+                // Определяем, в каком разделе находится вкладка (settings или lists)
+                const parentSection = this.closest('#settings, #lists');
+                if (parentSection) {
+                    const sectionId = parentSection.id;
+                    const panelName = this.getAttribute('data-panel');
+                    localStorage.setItem(`activeSubTab_${sectionId}`, panelName);
+                }
+            });
+        });
+
+        // ============================================
+        // ПРОВЕРКА ПОДКЛЮЧЕНИЯ
+        // ============================================
+        
+        if (database) {
+            database.ref('.info/connected').on('value', (snapshot) => {
+                const statusEl = document.getElementById('firebaseStatus');
+                if (snapshot.val() === true) {
+                    statusEl.className = 'firebase-status connected';
+                    statusEl.innerHTML = '<div class="status-dot"></div><span>Подключено</span>';
+                    setTimeout(() => { statusEl.style.opacity = '0'; }, 3000);
+                } else {
+                    statusEl.className = 'firebase-status disconnected';
+                    statusEl.innerHTML = '<div class="status-dot"></div><span>Нет соединения</span>';
+                    statusEl.style.opacity = '1';
+                }
+            });
+        }
+
+        // ============================================
+        // СПИСКИ
+        // ============================================
+
+        let selectRoomsMode = false; // Режим выбора номеров
+        let selectedRoomsForPrint = new Set(); // Выбранные номера для печати
+
+        function loadDeadlinesRooms() {
+            renderDeadlinesRoomsTable();
+            updateDeadlinesRoomStats();
+        }
+
+        function getFloorFromRoom(roomNumber) {
+            // Этаж = все цифры кроме последних двух
+            const numStr = String(roomNumber).replace(/\D/g, '');
+            if (numStr.length <= 2) return '0';
+            return numStr.slice(0, -2);
+        }
+
+        function renderDeadlinesRoomsTable() {
+            const tbody = document.getElementById('deadlinesRoomsTableBody');
+            const allRooms = Object.entries(cachedRooms);
+            
+            if (allRooms.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${selectRoomsMode ? '7' : '6'}" class="empty-state">
+                            <i class="fas fa-door-open"></i>
+                            <p>Номера не добавлены</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Группируем по этажам
+            const floorsMap = {};
+            allRooms.forEach(([number, data]) => {
+                const floor = getFloorFromRoom(number);
+                if (!floorsMap[floor]) {
+                    floorsMap[floor] = [];
+                }
+                floorsMap[floor].push([number, data]);
+            });
+
+            // Сортируем этажи и номера
+            const sortedFloors = Object.keys(floorsMap).sort((a, b) => parseInt(a) - parseInt(b));
+            sortedFloors.forEach(floor => {
+                floorsMap[floor].sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true}));
+            });
+
+            let html = '';
+            sortedFloors.forEach((floor, floorIndex) => {
+                const floorRooms = floorsMap[floor];
+                const floorRoomsNumbers = floorRooms.map(([num]) => num);
+                const allFloorSelected = selectRoomsMode && floorRoomsNumbers.every(num => selectedRoomsForPrint.has(num));
+                
+                // Заголовок этажа
+                const floorSelectCheckbox = selectRoomsMode ? `
+                    <td style="text-align: center; background: var(--primary-light); font-weight: 600;">
+                        <input type="checkbox" class="floor-select-checkbox" data-floor="${floor}" 
+                               onchange="toggleFloorRooms('${floor}')" ${allFloorSelected ? 'checked' : ''}>
+                    </td>
+                ` : '';
+                
+                html += `
+                    <tr class="floor-header" data-floor="${floor}" style="background: var(--primary-light); cursor: ${selectRoomsMode ? 'pointer' : 'default'};" 
+                        ${selectRoomsMode ? `onclick="toggleFloorRooms('${floor}')"` : ''}>
+                        ${floorSelectCheckbox}
+                        <td colspan="6" style="font-weight: 600; padding: 12px 15px;">
+                            <i class="fas fa-building"></i> Этаж ${floor} (${floorRooms.length} номеров)
+                        </td>
+                    </tr>
+                `;
+
+                // Номера этажа
+                floorRooms.forEach(([number, data]) => {
+                    const typeClass = data.type === 'lux' ? 'badge-lux' : 'badge-standard';
+                    const typeName = data.type === 'lux' ? 'Люкс' : 'Стандарт';
+                    const lastChecked = data.lastChecked 
+                        ? new Date(data.lastChecked).toLocaleString('ru')
+                        : '—';
+                    
+                    const isSelected = selectedRoomsForPrint.has(number);
+                    const rowClass = selectRoomsMode && isSelected ? 'room-row-selected' : '';
+                    const rowStyle = selectRoomsMode ? 'cursor: pointer;' : '';
+                    
+                    const selectCheckbox = selectRoomsMode ? `
+                        <td style="text-align: center;">
+                            <input type="checkbox" class="room-select-checkbox" value="${number}" 
+                                   data-floor="${floor}" onchange="updateSelectedRooms()" ${isSelected ? 'checked' : ''}>
+                        </td>
+                    ` : '';
+                    
+                    html += `
+                        <tr data-room="${number}" data-floor="${floor}" class="${rowClass}" style="${rowStyle}"
+                            ${selectRoomsMode ? `onclick="toggleRoomSelection('${number}', event)"` : ''}>
+                            ${selectCheckbox}
+                            <td></td>
+                            <td><strong>${number}</strong></td>
+                            <td><span class="badge ${typeClass}">${typeName}</span></td>
+                            <td>${getStatusBadge(data.status)}</td>
+                            <td>${lastChecked}</td>
+                            <td class="actions" onclick="event.stopPropagation();">
+                                <button class="btn btn-sm btn-secondary" onclick="resetRoomStatus('${number}')" title="Сброс">
+                                    <i class="fas fa-redo"></i> Сброс
+                                </button>
+                                <button class="btn btn-sm btn-primary" onclick="selectRoomProducts('${number}')" title="Выбор продуктов">
+                                    <i class="fas fa-box"></i> Продукты
+                                </button>
+                                <button class="btn btn-sm" style="background: #28a745; color: white;" onclick="setRoomStatus('${number}', 'ok')" title="ОК">
+                                    <i class="fas fa-check"></i> ОК
+                                </button>
+                                <button class="btn btn-sm" style="background: #dc3545; color: white;" onclick="setRoomStatus('${number}', 'empty')" title="Пустой">
+                                    <i class="fas fa-times"></i> Пустой
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+
+            tbody.innerHTML = html;
+            
+            // Добавляем стили для выбранных строк
+            if (!document.getElementById('roomRowStyles')) {
+                const style = document.createElement('style');
+                style.id = 'roomRowStyles';
+                style.textContent = `
+                    .room-row-selected {
+                        background: var(--primary-light) !important;
+                    }
+                    .room-row-selected:hover {
+                        background: rgba(39,103,73,0.2) !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function updateDeadlinesRoomStats() {
+            const rooms = Object.values(cachedRooms);
+            document.getElementById('deadlinesOkRooms').textContent = rooms.filter(r => r.status === 'ok').length;
+            document.getElementById('deadlinesReplaceRooms').textContent = rooms.filter(r => r.status === 'has_products').length;
+            document.getElementById('deadlinesEmptyRooms').textContent = rooms.filter(r => r.status === 'empty').length;
+            document.getElementById('deadlinesNeutralRooms').textContent = rooms.filter(r => r.status === 'neutral').length;
+        }
+
+        function filterDeadlinesRooms() {
+            const search = document.getElementById('deadlinesRoomSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#deadlinesRoomsTableBody tr[data-room]');
+            const floorHeaders = document.querySelectorAll('#deadlinesRoomsTableBody tr.floor-header');
+            
+            // Сначала скрываем все
+            rows.forEach(row => row.style.display = 'none');
+            floorHeaders.forEach(header => header.style.display = 'none');
+            
+            if (!search) {
+                // Если поиск пуст, показываем все
+                rows.forEach(row => row.style.display = '');
+                floorHeaders.forEach(header => header.style.display = '');
+                return;
+            }
+            
+            // Группируем видимые номера по этажам
+            const visibleFloors = new Set();
+            
+            rows.forEach(row => {
+                const room = row.dataset.room.toLowerCase();
+                if (room.includes(search)) {
+                    row.style.display = '';
+                    visibleFloors.add(row.dataset.floor);
+                }
+            });
+            
+            // Показываем заголовки этажей, если есть видимые номера
+            floorHeaders.forEach(header => {
+                if (visibleFloors.has(header.dataset.floor)) {
+                    header.style.display = '';
+                }
+            });
+        }
+
+        function toggleSelectRoomsMode() {
+            selectRoomsMode = !selectRoomsMode;
+            const btn = document.getElementById('selectRoomsModeBtn');
+            const printBtn = document.getElementById('printSelectedBtn');
+            const selectHeader = document.getElementById('selectColumnHeader');
+            
+            if (selectRoomsMode) {
+                btn.innerHTML = '<i class="fas fa-times"></i> Отменить выбор';
+                btn.classList.remove('btn-secondary');
+                btn.classList.add('btn-warning');
+                printBtn.style.display = 'inline-flex';
+                selectHeader.style.display = 'table-cell';
+                selectedRoomsForPrint.clear();
+                updatePrintButton(); // Обновляем кнопку сразу
+            } else {
+                btn.innerHTML = '<i class="fas fa-check-square"></i> Выбрать номера';
+                btn.classList.remove('btn-warning');
+                btn.classList.add('btn-secondary');
+                printBtn.style.display = 'none';
+                selectHeader.style.display = 'none';
+                selectedRoomsForPrint.clear();
+                updatePrintButton(); // Обновляем кнопку сразу
+            }
+            
+            renderDeadlinesRoomsTable();
+        }
+
+        function toggleAllRooms(checked) {
+            const checkboxes = document.querySelectorAll('.room-select-checkbox');
+            const floorCheckboxes = document.querySelectorAll('.floor-select-checkbox');
+            
+            checkboxes.forEach(cb => {
+                cb.checked = checked;
+                if (checked) {
+                    selectedRoomsForPrint.add(cb.value);
+                } else {
+                    selectedRoomsForPrint.delete(cb.value);
+                }
+            });
+            
+            floorCheckboxes.forEach(cb => {
+                cb.checked = checked;
+            });
+            
+            updatePrintButton();
+        }
+
+        function toggleFloorRooms(floor) {
+            const floorRooms = Array.from(document.querySelectorAll(`tr[data-floor="${floor}"][data-room]`));
+            const floorRoomNumbers = floorRooms.map(row => row.dataset.room);
+            const floorCheckbox = document.querySelector(`.floor-select-checkbox[data-floor="${floor}"]`);
+            
+            // Проверяем, все ли номера этажа выбраны
+            const allSelected = floorRoomNumbers.every(num => selectedRoomsForPrint.has(num));
+            const newState = !allSelected;
+            
+            floorRoomNumbers.forEach(roomNumber => {
+                if (newState) {
+                    selectedRoomsForPrint.add(roomNumber);
+                } else {
+                    selectedRoomsForPrint.delete(roomNumber);
+                }
+            });
+            
+            // Обновляем чекбоксы
+            floorRooms.forEach(row => {
+                const checkbox = row.querySelector('.room-select-checkbox');
+                if (checkbox) {
+                    checkbox.checked = newState;
+                }
+            });
+            
+            if (floorCheckbox) {
+                floorCheckbox.checked = newState;
+            }
+            
+            updatePrintButton();
+            renderDeadlinesRoomsTable(); // Перерисовываем для обновления стилей
+        }
+
+        function toggleRoomSelection(roomNumber, event) {
+            // Предотвращаем срабатывание при клике на чекбокс или кнопки
+            if (event.target.tagName === 'INPUT' || event.target.closest('.actions') || event.target.closest('button')) {
+                return;
+            }
+            
+            const checkbox = document.querySelector(`.room-select-checkbox[value="${roomNumber}"]`);
+            if (checkbox) {
+                checkbox.checked = !checkbox.checked;
+                updateSelectedRooms();
+            }
+        }
+
+        function updateSelectedRooms() {
+            selectedRoomsForPrint.clear();
+            const checkboxes = document.querySelectorAll('.room-select-checkbox:checked');
+            checkboxes.forEach(cb => {
+                selectedRoomsForPrint.add(cb.value);
+            });
+            // Обновляем чекбокс "Выбрать все"
+            const selectAllCheckbox = document.getElementById('selectAllRooms');
+            if (selectAllCheckbox) {
+                const allCheckboxes = document.querySelectorAll('.room-select-checkbox');
+                selectAllCheckbox.checked = allCheckboxes.length > 0 && selectedRoomsForPrint.size === allCheckboxes.length;
+            }
+            updatePrintButton();
+        }
+
+        function updatePrintButton() {
+            const printBtn = document.getElementById('printSelectedBtn');
+            const count = selectedRoomsForPrint.size;
+            if (count > 0) {
+                printBtn.innerHTML = `<i class="fas fa-print"></i> Печать (${count})`;
+            } else {
+                printBtn.innerHTML = '<i class="fas fa-print"></i> Печать';
+            }
+        }
+
+        function openPrintModal() {
+            if (selectedRoomsForPrint.size === 0) {
+                showToast('Выберите номера для печати', 'info');
+                return;
+            }
+            openPrintTable();
+        }
+
+        function openPrintTable() {
+            const selectedRooms = Array.from(selectedRoomsForPrint).sort((a, b) => 
+                a.localeCompare(b, undefined, {numeric: true})
+            );
+            
+            // Получаем текущую дату в формате DD.MM
+            const today = new Date();
+            const day = String(today.getDate()).padStart(2, '0');
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const dateString = `${day}.${month}`;
+            
+            // Функция для получения продуктов номера
+            function getRoomProducts(roomNumber) {
+                const roomData = roomNumber ? cachedRooms[roomNumber] : null;
+                if (!roomData || !roomData.products) return '';
+                
+                const productsList = Object.entries(roomData.products)
+                    .filter(([id, qty]) => qty > 0)
+                    .map(([id, qty]) => {
+                        const product = cachedProducts[id];
+                        const productName = product ? product.name : id;
+                        return `${productName} (${qty})`;
+                    });
+                
+                if (productsList.length > 0) {
+                    return productsList.join(', ');
+                }
+                return '';
+            }
+            
+            // Подготавливаем данные номеров
+            const roomsData = selectedRooms.map(roomNumber => ({
+                number: roomNumber,
+                products: getRoomProducts(roomNumber)
+            }));
+            
+            // Собираем все продукты и их общее количество
+            const allProducts = {};
+            selectedRooms.forEach(roomNumber => {
+                const roomData = cachedRooms[roomNumber];
+                if (roomData && roomData.products) {
+                    Object.entries(roomData.products).forEach(([id, qty]) => {
+                        if (qty > 0) {
+                            if (!allProducts[id]) {
+                                allProducts[id] = 0;
+                            }
+                            allProducts[id] += qty;
+                        }
+                    });
+                }
+            });
+            
+            // Формируем список продуктов для отображения
+            const productsList = Object.entries(allProducts)
+                .map(([id, totalQty]) => {
+                    const product = cachedProducts[id];
+                    const productName = product ? product.name : id;
+                    return { name: productName, qty: totalQty };
+                })
+                .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+            
+            // Вычисляем количество страниц (по 70 элементов на страницу: 35+35)
+            const itemsPerPage = 70;
+            let pageCount = Math.ceil(roomsData.length / itemsPerPage);
+            
+            // Если номеров больше 60, но меньше 71, и блок не поместится на первой странице,
+            // нужно создать дополнительную страницу для блока
+            if (roomsData.length > 60 && roomsData.length <= 70) {
+                const firstPageLeftCount = Math.min(roomsData.length, 35);
+                const firstPageRightCount = Math.max(0, roomsData.length - 35);
+                // Если обе части заполнены (>= 26 номеров), создаем дополнительную страницу для блока
+                if (firstPageLeftCount >= 26 && firstPageRightCount >= 26) {
+                    pageCount = 2;
+                }
+            }
+            
+            // Флаг для отслеживания, был ли уже показан блок продуктов
+            let productsBlockShown = false;
+            
+            let htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Expirations ${dateString}</title>
+            <style>
+                @page {
+                    size: A4 landscape;
+                    margin: 0.5cm;
+                }
+                body { 
+                    font-family: Times New Roman, sans-serif; 
+                    margin: 0;
+                    padding: 0;
+                }
+                .page-container {
+                    display: flex;
+                    justify-content: space-between;
+                    width: 100%;
+                    height: 90vh;
+                    page-break-after: always;
+                    gap: 0.5cm;
+                    box-sizing: border-box;
+                }
+                .page-column {
+                    flex: 1;
+                    padding: 1cm;
+                    box-sizing: border-box;
+                    overflow: hidden;
+                }
+                .products-cell {
+                    text-align: left;
+                    padding: 2px 4px;
+                    vertical-align: top;
+                }
+                .products-cell-title {
+                    font-weight: bold;
+                    text-align: center;
+                    border-bottom: 1px solid #000;
+                    padding-bottom: 2px;
+                    margin-bottom: 2px;
+                }
+                .products-cell-list {
+                    list-style: none;
+                    margin: 0;
+                    padding: 0;
+                    font-size: 9px;
+                }
+                .products-cell-list li {
+                    margin: 0;
+                    padding: 1px 2px;
+                    line-height: 1.2;
+                }
+                .print-table { 
+                    width: 100%; 
+                    border-collapse: collapse;
+                    font-size: 10px;
+                    table-layout: fixed;
+                    box-sizing: border-box;
+                }
+                .print-table tr {
+                    height: 16px;
+                }
+                .print-table th, .print-table td { 
+                    border: 1px solid #000; 
+                    padding: 0px;
+                    height: 18px;
+                }
+                .print-table th { 
+                    background: #f0f0f0; 
+                    font-weight: bold; 
+                    text-align: center;
+                }
+                .print-table .number-col { 
+                    width: 8%; 
+                    text-align: center; 
+                }
+                .print-table .products-col { 
+                    width: 92%; 
+                    text-align: left;
+                    word-wrap: break-word;
+                    overflow: hidden;
+                }
+                .print-table th.products-col {
+                    text-align: center;
+                }
+                @media print {
+                    body { 
+                        margin: 0;
+                        padding: 0;
+                        width: 100%;
+                        overflow: hidden;
+                    }
+                    .page-container {
+                        height: 95vh;
+                        width: 100%;
+                        margin: 0;
+                        padding: 0;
+                    }
+                    .page-column {
+                        padding: 0.3cm;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+    `;
+            
+            for (let pageNum = 0; pageNum < pageCount; pageNum++) {
+                const pageStart = pageNum * itemsPerPage;
+                const pageEnd = pageStart + itemsPerPage;
+                const pageItems = roomsData.slice(pageStart, pageEnd);
+                const leftPage = pageItems.slice(0, 35);
+                const rightPage = pageItems.slice(35, 70);
+                while (leftPage.length < 35) leftPage.push(null);
+                while (rightPage.length < 35) rightPage.push(null);
+                
+                // Определяем, где размещать блок с продуктами
+                // Блок размещается в той части, где заканчиваются номера (если последние 10 строк свободны)
+                const leftCount = leftPage.filter(r => r !== null).length;
+                const rightCount = rightPage.filter(r => r !== null).length;
+                
+                // Определяем, в какой части размещать блок
+                let showProductsInLeft = false;
+                let showProductsInRight = false;
+                
+                // Блок показываем только если есть продукты и он еще не был показан
+                if (productsList.length > 0 && !productsBlockShown) {
+                    // Если в левой части меньше 26 номеров, блок в левой части
+                    if (leftCount < 26) {
+                        showProductsInLeft = true;
+                        productsBlockShown = true;
+                    }
+                    // Если в левой части 26+ номеров, но в правой меньше 26, блок в правой части
+                    else if (leftCount >= 26 && rightCount < 26) {
+                        showProductsInRight = true;
+                        productsBlockShown = true;
+                    }
+                    // Если в обеих частях 26+ номеров, блок на следующем листе
+                    // Проверяем, есть ли следующая страница
+                    else if (pageNum < pageCount - 1) {
+                        // Блок будет размещен на следующей странице (на следующей итерации)
+                        // Пока ничего не делаем, просто пропускаем эту страницу
+                    }
+                    // Если это последняя страница и блок не поместился, размещаем его в правой части
+                    else {
+                        // На последней странице размещаем блок в правой части
+                        showProductsInRight = true;
+                        productsBlockShown = true;
+                    }
+                }
+                
+                htmlContent += `
+            <div class="page-container">
+                <div class="page-column">
+                    <table class="print-table">
+                        <thead>
+                            <tr>
+                                <th class="number-col"><font size="2">№</font></th>
+                                <th class="products-col"><font size="2">Expirations of ${dateString}</font></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+                
+                // Выводим строки для левой таблицы
+                // Если есть блок продуктов: 25 строк номеров + 10 строк блока = 35 строк
+                // Если нет блока: 35 строк номеров
+                const leftRowsCount = showProductsInLeft ? 25 : 35;
+                let leftRowsOutput = 0;
+                
+                // Выводим строки с номерами (0-24 или 0-34)
+                for (let i = 0; i < leftRowsCount; i++) {
+                    if (leftPage[i]) {
+                        htmlContent += `
+                    <tr style="height: 16px;">
+                        <td class="number-col"><strong><font size="2">${leftPage[i].number}</font></strong></td>
+                        <td class="products-col" style="text-align: left; padding-left: 5px"><font size="1">${leftPage[i].products || '&nbsp;'}</font></td>
+                    </tr>
+                `;
+                    } else {
+                        htmlContent += `
+                    <tr style="height: 16px;">
+                        <td class="number-col">&nbsp;</td>
+                        <td class="products-col">&nbsp;</td>
+                    </tr>
+                `;
+                    }
+                    leftRowsOutput++;
+                }
+                
+                // Если есть блок продуктов, добавляем его (10 строк)
+                if (showProductsInLeft) {
+                    const productsHtml = productsList.map(product => 
+                        `<li><font size="1">${product.name} - ${product.qty}</font></li>`
+                    ).join('');
+                    
+                    htmlContent += `
+                    <tr style="height: 16px;">
+                        <td colspan="2" class="products-cell" rowspan="10">
+                            <div class="products-cell-title"><font size="2">Продукты</font></div>
+                            <ul class="products-cell-list">${productsHtml}</ul>
+                        </td>
+                    </tr>`;
+                    
+                    // Добавляем еще 9 пустых строк для rowspan
+                    for (let i = 0; i < 9; i++) {
+                        htmlContent += `
+                    <tr style="height: 16px;"><td></td><td></td></tr>`;
+                    }
+                    leftRowsOutput += 10;
+                }
+                
+                // Доводим до 35 строк, если не хватает
+                if (leftRowsOutput < 35) {
+                    for (let i = leftRowsOutput; i < 35; i++) {
+                        htmlContent += `
+                    <tr style="height: 16px;">
+                        <td class="number-col">&nbsp;</td>
+                        <td class="products-col">&nbsp;</td>
+                    </tr>`;
+                    }
+                }
+                
+                htmlContent += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="page-column">
+                    <table class="print-table">
+                        <thead>
+                            <tr>
+                                <th class="number-col"><font size="2">№</font></th>
+                                <th class="products-col"><font size="2">Expirations of ${dateString}</font></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+                
+                // Выводим строки для правой таблицы
+                // Если есть блок продуктов: 25 строк номеров + 10 строк блока = 35 строк
+                // Если нет блока: 35 строк номеров
+                const rightRowsCount = showProductsInRight ? 25 : 35;
+                let rightRowsOutput = 0;
+                
+                // Выводим строки с номерами (0-24 или 0-34)
+                for (let i = 0; i < rightRowsCount; i++) {
+                    if (rightPage[i]) {
+                        htmlContent += `
+                    <tr style="height: 16px;">
+                        <td class="number-col"><strong><font size="2">${rightPage[i].number}</font></strong></td>
+                        <td class="products-col" style="text-align: left; padding-left: 5px"><font size="1">${rightPage[i].products || '&nbsp;'}</font></td>
+                    </tr>
+                `;
+                    } else {
+                        htmlContent += `
+                    <tr style="height: 16px;">
+                        <td class="number-col">&nbsp;</td>
+                        <td class="products-col">&nbsp;</td>
+                    </tr>
+                `;
+                    }
+                    rightRowsOutput++;
+                }
+                
+                // Если есть блок продуктов, добавляем его (10 строк)
+                if (showProductsInRight) {
+                    const productsHtml = productsList.map(product => 
+                        `<li><font size="1">${product.name} - ${product.qty}</font></li>`
+                    ).join('');
+                    
+                    htmlContent += `
+                    <tr style="height: 16px;">
+                        <td colspan="2" class="products-cell" rowspan="10">
+                            <div class="products-cell-title"><font size="2">Продукты</font></div>
+                            <ul class="products-cell-list">${productsHtml}</ul>
+                        </td>
+                    </tr>`;
+                    
+                    // Добавляем еще 9 пустых строк для rowspan
+                    for (let i = 0; i < 9; i++) {
+                        htmlContent += `
+                    <tr style="height: 16px;"><td></td><td></td></tr>`;
+                    }
+                    rightRowsOutput += 10;
+                }
+                
+                // Доводим до 35 строк, если не хватает
+                if (rightRowsOutput < 35) {
+                    for (let i = rightRowsOutput; i < 35; i++) {
+                        htmlContent += `
+                    <tr style="height: 16px;">
+                        <td class="number-col">&nbsp;</td>
+                        <td class="products-col">&nbsp;</td>
+                    </tr>`;
+                    }
+                }
+                
+                htmlContent += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+            }
+            
+            htmlContent += `
+        </body>
+        </html>
+    `;
+            
+            // Открываем новую вкладку с таблицей
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+        }
+
+        async function resetRoomStatus(roomNumber) {
+            
+            const roomData = cachedRooms[roomNumber];
+            if (roomData) {
+                roomData.status = 'neutral';
+                roomData.products = {}; // Очищаем список продуктов
+                const success = await db.set(`rooms/${roomNumber}`, roomData);
+                if (success) {
+                    cachedRooms[roomNumber] = roomData;
+                    renderDeadlinesRoomsTable();
+                    updateDeadlinesRoomStats();
+                }
+            }
+        }
+
+        async function setRoomStatus(roomNumber, status) {
+            const roomData = cachedRooms[roomNumber];
+            if (roomData) {
+                roomData.status = status;
+                roomData.lastChecked = Date.now();
+                roomData.products = {}; // Очищаем список продуктов
+                const success = await db.set(`rooms/${roomNumber}`, roomData);
+                if (success) {
+                    cachedRooms[roomNumber] = roomData;
+                    showToast(`Статус установлен: ${status === 'ok' ? 'ОК' : 'Пустой'}, продукты очищены`, 'success');
+                    renderDeadlinesRoomsTable();
+                    updateDeadlinesRoomStats();
+                }
+            }
+        }
+
+        function selectRoomProducts(roomNumber) {
+            const roomData = cachedRooms[roomNumber];
+            if (!roomData) {
+                showToast('Номер не найден', 'error');
+                return;
+            }
+            
+            document.getElementById('selectProductsRoomNumber').value = roomNumber;
+            document.getElementById('selectProductsModalTitle').textContent = `Выбор продуктов для номера ${roomNumber}`;
+            
+            const container = document.getElementById('selectProductsList');
+            // Фильтруем только продукты с hasDeadlines = true
+            const products = Object.entries(cachedProducts).filter(([id, data]) => data.hasDeadlines === true);
+            
+            if (products.length === 0) {
+                container.innerHTML = '<p style="color: var(--muted);">Нет продуктов с включенным параметром "Имеет сроки". Добавьте продукты в каталог и включите для них параметр "Имеет сроки".</p>';
+                openModal('selectProductsModal');
+                return;
+            }
+            
+            products.sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
+            
+            const currentProducts = roomData.products || {};
+            
+            container.innerHTML = products.map(([id, data]) => {
+                const currentQty = currentProducts[id] || 0;
+                return `
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--bg); border-radius: 8px; margin-bottom: 8px;">
+                        <div>
+                            <strong>${data.name}</strong>
+                            <span style="color: var(--muted); font-size: 12px; margin-left: 10px;">${data.price} ₽</span>
+                        </div>
+                        <div class="qty-control">
+                            <button type="button" class="qty-btn minus" onclick="changeProductQty('${id}', -1)">−</button>
+                            <span class="qty-value" id="prod-qty-${id}">${currentQty}</span>
+                            <button type="button" class="qty-btn plus" onclick="changeProductQty('${id}', 1, ${data.maxQuantity})">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            openModal('selectProductsModal');
+        }
+
+        function changeProductQty(productId, delta, max = 99) {
+            const el = document.getElementById(`prod-qty-${productId}`);
+            let qty = parseInt(el.textContent) + delta;
+            qty = Math.max(0, Math.min(qty, max));
+            el.textContent = qty;
+        }
+
+        async function saveRoomProducts() {
+            const roomNumber = document.getElementById('selectProductsRoomNumber').value;
+            const roomData = cachedRooms[roomNumber];
+            
+            if (!roomData) {
+                showToast('Номер не найден', 'error');
+                return;
+            }
+            
+            const products = {};
+            Object.keys(cachedProducts).forEach(id => {
+                const el = document.getElementById(`prod-qty-${id}`);
+                if (el) {
+                    const qty = parseInt(el.textContent);
+                    if (qty > 0) {
+                        products[id] = qty;
+                    }
+                }
+            });
+            
+            roomData.products = products;
+            
+            // Обновляем статус в зависимости от продуктов
+            const totalQty = Object.values(products).reduce((sum, qty) => sum + qty, 0);
+            if (totalQty === 0) {
+                roomData.status = 'empty';
+            } else {
+                // Проверяем соответствие шаблону
+                const template = cachedTemplates[roomData.type] || {};
+                const templateProducts = template.products || {};
+                const matchesTemplate = Object.keys(templateProducts).every(id => 
+                    (products[id] || 0) === templateProducts[id]
+                ) && Object.keys(products).every(id => templateProducts[id] !== undefined);
+                
+                if (matchesTemplate) {
+                    roomData.status = 'ok';
+                } else {
+                    roomData.status = 'has_products';
+                }
+            }
+            
+            const success = await db.set(`rooms/${roomNumber}`, roomData);
+            
+            if (success) {
+                cachedRooms[roomNumber] = roomData;
+                showToast('Продукты сохранены', 'success');
+                closeModal('selectProductsModal');
+                renderDeadlinesRoomsTable();
+                updateDeadlinesRoomStats();
+            }
+        }
+
+        // Загрузка данных списков при переключении на раздел
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                if (tabId === 'lists') {
+                    loadDeadlinesRooms();
+                }
+            });
+        });
+
+        // Переключение вкладок в разделе Списки (дублирующий обработчик, оставляем для совместимости)
+        document.querySelectorAll('#lists .settings-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#lists .settings-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('#lists .settings-panel').forEach(p => p.classList.remove('active'));
+                const panelId = `panel-${this.getAttribute('data-panel')}`;
+                document.getElementById(panelId).classList.add('active');
+                
+                // Сохраняем подвкладку в разделе Списки
+                const panelName = this.getAttribute('data-panel');
+                localStorage.setItem('activeSubTab_lists', panelName);
+            });
+        });
+
+        // Восстановление открытых вкладок при загрузке страницы
+        function restoreActiveTabs() {
+            // Восстанавливаем основную вкладку
+            const savedMainTab = localStorage.getItem('activeMainTab');
+            if (savedMainTab) {
+                const menuItem = document.querySelector(`.menu-item[data-tab="${savedMainTab}"]`);
+                if (menuItem) {
+                    // Убираем active со всех элементов
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                    
+                    // Активируем сохраненную вкладку
+                    menuItem.classList.add('active');
+                    const tabElement = document.getElementById(savedMainTab);
+                    if (tabElement) {
+                        tabElement.classList.add('active');
+                        
+                        // Если это раздел settings или lists, восстанавливаем подвкладку
+                        if (savedMainTab === 'settings' || savedMainTab === 'lists') {
+                            const savedSubTab = localStorage.getItem(`activeSubTab_${savedMainTab}`);
+                            if (savedSubTab) {
+                                const subTabButton = document.querySelector(`#${savedMainTab} .settings-tab[data-panel="${savedSubTab}"]`);
+                                if (subTabButton) {
+                                    // Убираем active со всех подвкладок и панелей
+                                    document.querySelectorAll(`#${savedMainTab} .settings-tab`).forEach(t => t.classList.remove('active'));
+                                    document.querySelectorAll(`#${savedMainTab} .settings-panel`).forEach(p => p.classList.remove('active'));
+                                    
+                                    // Активируем сохраненную подвкладку
+                                    subTabButton.classList.add('active');
+                                    const panelId = `panel-${savedSubTab}`;
+                                    const panelElement = document.getElementById(panelId);
+                                    if (panelElement) {
+                                        panelElement.classList.add('active');
+                                    }
+                                }
+                            }
+                        }
+                        
+                        // Если это settings, загружаем данные
+                        if (savedMainTab === 'settings') {
+                            loadAllData();
+                        }
+                        // Если это lists, загружаем данные для списков
+                        if (savedMainTab === 'lists') {
+                            loadDeadlinesRooms();
+                        }
+                    }
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllData();
+            restoreActiveTabs();
+        });
+    </script>
+</body>
+</html>
